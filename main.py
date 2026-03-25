@@ -81,9 +81,8 @@ class Config:
     SLOT_SIZE: int = 46
     CORNER_RADIUS: int = 28
 
-    UI_PANEL_HEIGHT: int = 140
-    BUTTON_WIDTH: int = 280
-    BUTTON_HEIGHT: int = 60
+    UI_BUTTON_WIDTH: int = 200
+    UI_BUTTON_HEIGHT: int = 50
 
 
 # ────────────────────────────────────────────────
@@ -271,17 +270,17 @@ class Road:
     def _generate_map(self):
         w, h = self.width, self.height
         segments = [
-            ((0, h * 0.28), (w * 0.15, h * 0.28)),
-            ((w * 0.15, h * 0.28), (w * 0.15, h * 0.48)),
-            ((w * 0.15, h * 0.48), (w * 0.38, h * 0.48)),
-            ((w * 0.38, h * 0.48), (w * 0.38, h * 0.28)),
-            ((w * 0.38, h * 0.28), (w * 0.62, h * 0.28)),
-            ((w * 0.62, h * 0.28), (w * 0.62, h * 0.72)),
-            ((w * 0.62, h * 0.72), (w * 0.78, h * 0.72)),
-            ((w * 0.78, h * 0.72), (w * 0.78, h * 0.15)),
-            ((w * 0.78, h * 0.15), (w * 0.92, h * 0.15)),
-            ((w * 0.92, h * 0.15), (w * 0.92, h * 0.72)),
-            ((w * 0.92, h * 0.72), self.base_position)
+            ((0, h * 0.55), (w * 0.15, h * 0.55)),
+            ((w * 0.15, h * 0.55), (w * 0.15, h * 0.72)),
+            ((w * 0.15, h * 0.72), (w * 0.38, h * 0.72)),
+            ((w * 0.38, h * 0.72), (w * 0.38, h * 0.55)),
+            ((w * 0.38, h * 0.55), (w * 0.62, h * 0.55)),
+            ((w * 0.62, h * 0.55), (w * 0.62, h * 0.85)),
+            ((w * 0.62, h * 0.85), (w * 0.78, h * 0.85)),
+            ((w * 0.78, h * 0.85), (w * 0.78, h * 0.45)),
+            ((w * 0.78, h * 0.45), (w * 0.92, h * 0.45)),
+            ((w * 0.92, h * 0.45), (w * 0.92, h * 0.85)),
+            ((w * 0.92, h * 0.85), self.base_position)
         ]
         self.path_points = []
         for start, end in segments:
@@ -294,20 +293,20 @@ class Road:
         self.path_points.append(self.base_position)
 
         slot_pos = [
-            (w * 0.06, h * 0.12), (w * 0.28, h * 0.38), (w * 0.48, h * 0.38),
-            (w * 0.52, h * 0.58), (w * 0.70, h * 0.58), (w * 0.85, h * 0.25),
-            (w * 0.85, h * 0.62), (w * 0.95, h * 0.42), (w * 0.95, h * 0.72),
+            (w * 0.06, h * 0.40), (w * 0.28, h * 0.62), (w * 0.48, h * 0.62),
+            (w * 0.52, h * 0.80), (w * 0.70, h * 0.80), (w * 0.85, h * 0.52),
+            (w * 0.85, h * 0.75), (w * 0.95, h * 0.60), (w * 0.95, h * 0.85),
         ]
         self.build_slots = [pygame.Rect(int(x) - Config.SLOT_SIZE // 2, int(y) - Config.SLOT_SIZE // 2,
                                         Config.SLOT_SIZE, Config.SLOT_SIZE) for x, y in slot_pos]
 
         decor_data = [
-            (w * 0.05, h * 0.18, 'bush'), (w * 0.18, h * 0.08, 'bush'),
-            (w * 0.18, h * 0.42, 'bush'), (w * 0.28, h * 0.42, 'bush'),
-            (w * 0.45, h * 0.18, 'tree'), (w * 0.65, h * 0.35, 'bush'),
-            (w * 0.72, h * 0.55, 'bush'), (w * 0.92, h * 0.08, 'bush'),
-            (w * 0.95, h * 0.25, 'bush'), (w * 0.22, h * 0.68, 'bush'),
-            (w * 0.38, h * 0.68, 'bush'), (w * 0.52, h * 0.68, 'bush'),
+            (w * 0.05, h * 0.45, 'bush'), (w * 0.18, h * 0.35, 'bush'),
+            (w * 0.18, h * 0.68, 'bush'), (w * 0.28, h * 0.68, 'bush'),
+            (w * 0.45, h * 0.45, 'tree'), (w * 0.65, h * 0.62, 'bush'),
+            (w * 0.72, h * 0.72, 'bush'), (w * 0.92, h * 0.35, 'bush'),
+            (w * 0.95, h * 0.52, 'bush'), (w * 0.22, h * 0.85, 'bush'),
+            (w * 0.38, h * 0.85, 'bush'), (w * 0.52, h * 0.85, 'bush'),
         ]
         self.decorations = []
         for x, y, typ in decor_data:
@@ -509,27 +508,32 @@ class UI:
     @staticmethod
     def draw_stats(surface: pygame.Surface, coins: int, wave: int, diff: float, killed: int,
                    font, base_hp: int, base_max: int):
-        x = 360
-
-        pygame.draw.circle(surface, Config.GOLD, (x + 22, 58), 20)
-        pygame.draw.circle(surface, (200, 160, 40), (x + 22, 58), 20, 2)
-        coin_text = font.render(str(coins), True, (255, 255, 240))
-        surface.blit(coin_text, (x + 52, 48))
-
-        info_text = f"Волна: {wave}   x{diff:.1f}   Убито: {killed}"
-        info_surf = font.render(info_text, True, (210, 210, 230))
-        surface.blit(info_surf, (x + 52, 80))
-
+        # Размещаем статистику в правом нижнем углу, справа от кнопок
+        pad_right = 20
+        bottom_y = Config.HEIGHT - 12
+        
+        # HP бар справа внизу
         bw, bh = 180, 22
-        bx, by = x + 340, 50
-        pygame.draw.rect(surface, (30, 30, 30), (bx - 2, by - 2, bw + 4, bh + 4), border_radius=8)
-        pygame.draw.rect(surface, Config.HP_BG, (bx, by, bw, bh), border_radius=8)
+        bx = Config.WIDTH - bw - pad_right
+        hp_bar_y = bottom_y - bh - 5
+        pygame.draw.rect(surface, (30, 30, 30), (bx - 2, hp_bar_y - 2, bw + 4, bh + 4), border_radius=6)
+        pygame.draw.rect(surface, Config.HP_BG, (bx, hp_bar_y, bw, bh), border_radius=6)
         rw = int(bw * base_hp / base_max)
         col = Config.HP_FORE if base_hp > base_max * 0.4 else Config.HP_BOSS
-        pygame.draw.rect(surface, col, (bx, by, rw, bh), border_radius=8)
-
+        pygame.draw.rect(surface, col, (bx, hp_bar_y, rw, bh), border_radius=6)
         hp_text = font.render(f"База: {base_hp}/{base_max}", True, (255, 255, 255))
-        surface.blit(hp_text, (bx + 10, by + 2))
+        surface.blit(hp_text, (bx + 8, hp_bar_y + 2))
+        
+        # Монеты и информация о волне чуть выше
+        coin_y = hp_bar_y - 35
+        pygame.draw.circle(surface, Config.GOLD, (Config.WIDTH - 35, coin_y), 18)
+        pygame.draw.circle(surface, (200, 160, 40), (Config.WIDTH - 35, coin_y), 18, 2)
+        coin_text = font.render(str(coins), True, (255, 255, 240))
+        surface.blit(coin_text, (Config.WIDTH - 60, coin_y - 12))
+        
+        info_text = f"Волна: {wave}   x{diff:.1f}"
+        info_surf = font.render(info_text, True, (210, 210, 230))
+        surface.blit(info_surf, (Config.WIDTH - 200, coin_y + 18))
 
     @staticmethod
     def draw_main_menu(surface: pygame.Surface, font_large, font) -> str:
@@ -630,8 +634,9 @@ class Game:
         self.shop_open = False
         self.shop_rect = pygame.Rect(130, 160, 400, 380)
 
-        self.btn_buy = pygame.Rect(20, 20, Config.BUTTON_WIDTH, Config.BUTTON_HEIGHT)
-        self.btn_shop = pygame.Rect(20, 90, Config.BUTTON_WIDTH, Config.BUTTON_HEIGHT)
+        btn_w, btn_h = Config.UI_BUTTON_WIDTH, Config.UI_BUTTON_HEIGHT
+        self.btn_buy = pygame.Rect(20, Config.HEIGHT - btn_h - 15, btn_w, btn_h)
+        self.btn_shop = pygame.Rect(20, Config.HEIGHT - btn_h * 2 - 25, btn_w, btn_h)
 
         self.prices = {'t1': 65, 't2': 260, 'dmg': 210, 'range': 180}
         self.global_dmg_mult = 1.0
@@ -888,7 +893,6 @@ class Game:
         self.heroes.draw(self.screen)
         self.particles.draw(self.screen)
 
-        UI.draw_panel(self.screen, Config.WIDTH, Config.UI_PANEL_HEIGHT)
         UI.draw_stats(self.screen, self.coins, self.wave, self.difficulty, self.killed,
                       self.font, self.base.hp, self.base.max_hp)
 
@@ -904,7 +908,7 @@ class Game:
             self.tooltip_text = "Открыть магазин улучшений"
             self.tooltip_pos = (mx + 20, my + 20)
 
-        UI.draw_button(self.screen, self.btn_buy, f"Башня lvl 1 ({self.prices['t1']})",
+        UI.draw_button(self.screen, self.btn_buy, f"Башня ({self.prices['t1']})",
                        Config.UI_SUCCESS, Config.UI_SUCCESS_HOVER, self.font,
                        hover=buy_hover, enabled=self.coins >= self.prices['t1'] and not self.shop_open)
 
